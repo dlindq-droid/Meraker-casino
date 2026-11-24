@@ -13,11 +13,11 @@ Felles webapp for sju deltakere og to administratorer. Appen bruker Supabase for
 
 For at begge skal kunne åpne appen samtidig, må byggesettet publiseres på en HTTPS-adresse (for eksempel Vercel). Sett `VITE_SUPABASE_URL` og `VITE_SUPABASE_ANON_KEY` som prosjektvariabler før publisering. Legg deretter den publiserte adressen inn i Supabase Authentication → URL Configuration → Redirect URLs.
 
-Administratorene logger inn med e-post og passord. Deltakerne velger navnet sitt uten PIN, og identiteten bindes til den første enheten de bruker. Anonymous Sign-Ins må være aktivert. Administratorene kan nullstille en enhetskobling under Administrasjon → Enheter hvis noen bytter telefon. Deltakere kan velge hverandres navn, så dette er en enkel tillitsbasert innlogging for privat bruk.
+Administratorene skriver inn sin registrerte e-postadresse uten passord eller lenke. Dette bekrefter ikke at personen eier innboksen; den som kjenner adressen kan åpne administratorvisningen. Deltakerne velger navnet sitt uten PIN, og identiteten bindes til den første enheten de bruker. Anonymous Sign-Ins må være aktivert. Administratorene kan nullstille en enhetskobling under Administrasjon → Enheter hvis noen bytter telefon. Deltakere kan velge hverandres navn, så dette er en enkel tillitsbasert innlogging for privat bruk.
 
 ## Database
 
-`schema.sql` er grunnoppsettet for en tom database. Kjør deretter `migrations/2026-11-24-betting.sql` for bettingfunksjoner og oppgavene. Den ferdige deltakerlisten er Adrian, Magnus, Andreas, Petter W, Petter S, Edvard og Bendik. Nye spillere får 150 startmynter. `migrations/2026-11-25-remove-eivind.sql` fjerner Eivind og tilknyttede testposter fra en database som allerede hadde seedet åtte deltakere. Kjør `migrations/2026-11-26-name-login.sql` for deltakerinnlogging med navnevalg uten PIN.
+`schema.sql` er grunnoppsettet for en tom database. Kjør deretter `migrations/2026-11-24-betting.sql` for bettingfunksjoner og oppgavene. Den ferdige deltakerlisten er Adrian, Magnus, Andreas, Petter W, Petter S, Edvard og Bendik. Nye spillere får 150 startmynter. `migrations/2026-11-25-remove-eivind.sql` fjerner Eivind og tilknyttede testposter fra en database som allerede hadde seedet åtte deltakere. Kjør `migrations/2026-11-26-name-login.sql` for deltakerinnlogging med navnevalg uten PIN, og `migrations/2026-11-26-email-only-admin.sql` for administratorinnlogging med e-post alene.
 
 ## Spillregler i appen
 
