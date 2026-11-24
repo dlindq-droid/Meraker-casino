@@ -1,0 +1,57 @@
+.betting-heading{display:flex;align-items:end;justify-content:space-between;gap:20px}
+.betting-heading .page-heading,.betting-heading>div{margin-bottom:0}
+.betting-privacy{margin:18px 0;padding:13px 16px}
+.competition-list{display:grid;gap:10px}
+.competition-card{margin:0;padding:18px 20px;background:linear-gradient(115deg,#19372f,#244a3a);border:1px solid #a48a53;border-radius:13px;color:#f5f2e9;box-shadow:0 6px 20px #15291e12}
+.competition-title{display:flex;align-items:center;gap:12px;min-width:0}
+.competition-number{flex:none;color:#e2c579;font-family:Georgia,serif;font-size:1.05rem}
+.competition-title>div{min-width:0;flex:1}
+.competition-title h2{margin:0;color:#fffaf0;font-family:'DM Sans',system-ui,sans-serif;font-size:1rem;line-height:1.35}
+.competition-title small{color:#c6d0c8;font-size:.72rem}
+.competition-state{flex:none;padding:5px 9px;border-radius:999px;background:#304a3a;color:#d6dfd7;font-size:.68rem;font-weight:700;white-space:nowrap}
+.competition-state.open{background:#604e27;color:#ffe5a0}
+.competition-body{margin-top:12px;padding-top:11px;border-top:1px solid #ffffff20}
+.competition-description{margin:0;color:#f1f0e8;font-size:.88rem;line-height:1.55}
+.competition-locked{margin:0;color:#c4d0c7;font-size:.82rem}
+.competition-odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:7px;margin-top:11px}
+.competition-odd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:#ffffff12;color:#f6f2e8;font-size:.78rem}
+.competition-odd b{flex:none;color:#f0d58d;font-size:.85rem;font-variant-numeric:tabular-nums}
+.competition-odd small{display:block;color:#c2cfc5;font-size:.66rem}
+.bet-form{display:grid;grid-template-columns:minmax(170px,1fr) 150px auto;align-items:end;gap:10px;margin:14px 0 0}
+.bet-form label,.competition-config label,.team-config label,.settle-form label{display:grid;gap:5px;color:#f1ede1;font-size:.74rem;font-weight:600}
+.competition-card input,.competition-card select,.competition-card textarea{margin:0;background:#fffdfa;color:#24352e;border-color:#bdc8bb}
+.bet-form input{width:100%}
+.bet-form .primary{min-height:42px;margin:0}
+.competition-limit,.own-bets{margin:8px 0 0;color:#d2dbd3;font-size:.7rem}
+.own-bets{display:grid;gap:4px}
+.own-bets strong{color:#f0d58d;font-size:.72rem}
+.competition-admin-edit{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff20;color:#f0d58d;font-size:.78rem}
+.competition-admin-edit summary{width:max-content;cursor:pointer}
+.competition-config{display:grid;gap:10px;margin-top:10px}
+.competition-prizes,.competition-prize-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.competition-config .competition-prizes input{width:100%}
+.competition-prize-list input,.competition-prize-list select{width:100%}
+.competition-config .primary,.team-config .primary{width:max-content;margin:0}
+.team-config{display:grid;gap:10px;margin-top:10px}
+.competition-admin-actions{margin-top:11px}
+.competition-admin-actions .primary{margin:0}
+.settle-form{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));align-items:end;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff20}
+.settle-form h3{grid-column:1/-1;margin:0;color:#f0d58d;font-size:.85rem}
+.settle-form .primary{margin:0;min-height:42px}
+.admin-betting-overview{margin-top:22px}
+.admin-betting-overview article{margin:0}
+.balance-reveal{cursor:pointer}
+.balance-reveal[aria-expanded="false"] span{letter-spacing:.12em}
+.competition-card .table-wrap{margin-top:8px}
+.competition-card table{color:#f4f0e6;font-size:.72rem}
+.competition-card th{color:#d4c898}
+.competition-card td{border-color:#ffffff20}
+@media(max-width:780px){.betting-heading{align-items:stretch;flex-direction:column}.bet-form{grid-template-columns:1fr 1fr}.bet-form .primary{grid-column:1/-1}.settle-form{grid-template-columns:1fr}.settle-form h3{grid-column:auto}.competition-title{align-items:flex-start;flex-wrap:wrap}.competition-state{margin-left:auto}.competition-card{padding:15px}.competition-prizes,.competition-prize-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.login select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #d9ded7;border-radius:8px;background:#fff}
+.login input{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #d9ded7;border-radius:8px}
+.player-reset-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0 20px}
+.player-reset-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#f3f5ef;border:1px solid #e1e9dc;border-radius:9px;font-size:.8rem}
+.player-reset-row button{background:#e6ede5;color:#285741;border-radius:7px;padding:8px 10px;font-size:.74rem}
+.player-pin-form{display:flex;align-items:center;gap:6px}
+.player-pin-form input{width:100px;margin:0;padding:8px;border:1px solid #d9ded7;border-radius:7px}
+.player-pin-form button{background:#23543f;color:#fff}

@@ -1,5 +1,5 @@
 -- MERÅKER CASINO v2 — run once in Supabase SQL Editor.
--- IMPORTANT: Set the admin email at the bottom of this file BEFORE running.
+-- Add the approved administrator email rows after the base schema and betting migration are installed.
 create extension if not exists pgcrypto;
 create table if not exists public.players (
  id uuid primary key default gen_random_uuid(), email text not null unique, display_name text not null,
@@ -241,8 +241,8 @@ begin
 end $$;
 -- Internal admin_transfer/admin_settle_* call the guarded balance functions as admin, so this is safe.
 grant execute on function public.player_balance(uuid),public.bank_balance() to authenticated;
--- BOOTSTRAP: REPLACE email below with your own. It must match the email used for login.
-insert into public.players(email,display_name,role) values('DIN_EPOST@EKSEMPEL.NO','Banksjef','admin') on conflict(email) do nothing;
+-- Add the approved administrator email addresses to public.players after setup.
+-- The migration restricts account claiming to rows whose role is 'admin'.
 
 -- Public roster reveals only names, IDs and teams; never emails, roles or balances.
 create or replace function public.roster() returns table(id uuid,display_name text,team text) language sql stable security definer set search_path=public as $$
