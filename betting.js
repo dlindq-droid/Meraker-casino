@@ -27,7 +27,7 @@ function teamLabel(label,members,roster){
   return names.length?`${label} · ${names.join(', ')}`:label;
 }
 
-export async function renderBetting({supa,me,roster}){
+export async function renderBetting({supa,me,roster,kind='standard'}){
   const [events,outcomes,teams,bets,totals]=await Promise.all([
     readRpc(supa,'list_competitions'),
     readRows(supa,'competition_outcomes'),
@@ -36,6 +36,7 @@ export async function renderBetting({supa,me,roster}){
     readRpc(supa,'public_competition_bet_totals')
   ]);
   const isAdmin=me.role==='admin';
+  const shownEvents=events.filter(event=>kind==='roulette'?event.kind==='roulette':event.kind!=='roulette');
   let standings=[];
   let balance=null;
   if(isAdmin)standings=await readRpc(supa,'revealed_rankings');
@@ -49,6 +50,7 @@ export async function renderBetting({supa,me,roster}){
     const eventBets=ownOrAdminBets(event.event_key);
     const eventTotals=totals.filter(item=>item.event_key===event.event_key);
     const used=eventBets.filter(item=>String(item.player_id)===String(me.id)).reduce((sum,item)=>sum+Number(item.stake),0);
+    const stakeLimit=event.kind==='roulette'?25:20;
     const title=`<div class="competition-title"><span class="competition-number">${String(event.sort_order).padStart(2,'0')}</span><div><h2>${escapeHtml(event.title)}</h2><small>${escapeHtml(event.kind==='team'?'Lagøvelse':event.kind==='individual'?'Individuell':event.kind==='roulette'?'Sideaktivitet':event.kind==='duel'?'Dueller':'Bank')}</small></div><span class="competition-state ${event.status==='open'?'open':''}">${escapeHtml(statusLabel(event))}</span></div>`;
     let content='';
     if(isAdmin){
@@ -68,7 +70,7 @@ export async function renderBetting({supa,me,roster}){
     if(!isAdmin&&event.status==='open'&&eventOutcomes.length){
       const openOutcomes=eventOutcomes.filter(outcome=>outcome.odds!==null);
       const ownBets=eventBets.filter(item=>String(item.player_id)===String(me.id));
-      content+=`<form class="bet-form" data-event="${escapeHtml(event.event_key)}"><label>Velg utfall<select name="outcome" required><option value="">Velg</option>${openOutcomes.map(outcome=>`<option value="${outcome.id}">${escapeHtml(event.kind==='team'?teamLabel(outcome.label,eventTeams,roster):outcome.label)} · ${odd(outcome.odds)}</option>`).join('')}</select></label><label>Innsats · ${20-used} mynter igjen<input name="stake" type="number" min="1" max="${Math.max(0,20-used)}" step="1" required ${used>=20?'disabled':''}></label><button class="primary" type="submit" ${used>=20?'disabled':''}>Sett bet</button></form><p class="competition-limit">Maks 20 mynter totalt per oppgave. Bare du og administratorene ser dine bets.</p>${ownBets.length?`<div class="own-bets"><strong>Dine bets</strong>${ownBets.map(item=>{const outcome=eventOutcomes.find(row=>row.id===item.outcome_id);const label=outcome?(event.kind==='team'?teamLabel(outcome.label,eventTeams,roster):outcome.label):'Ukjent utfall';return `<span>${escapeHtml(label)} · ${coins(item.stake)} mynter · odds ${odd(item.odds_snapshot)}</span>`;}).join('')}</div>`:''}`;
+      content+=`<form class="bet-form" data-event="${escapeHtml(event.event_key)}"><label>Velg utfall<select name="outcome" required><option value="">Velg</option>${openOutcomes.map(outcome=>`<option value="${outcome.id}">${escapeHtml(event.kind==='team'?teamLabel(outcome.label,eventTeams,roster):outcome.label)} · ${odd(outcome.odds)}</option>`).join('')}</select></label><label>Innsats · ${stakeLimit-used} mynter igjen<input name="stake" type="number" min="1" max="${Math.max(0,stakeLimit-used)}" step="1" required ${used>=stakeLimit?'disabled':''}></label><button class="primary" type="submit" ${used>=stakeLimit?'disabled':''}>Sett bet</button></form><p class="competition-limit">Maks ${stakeLimit} mynter totalt per oppgave. Bare du og administratorene ser dine bets.</p>${ownBets.length?`<div class="own-bets"><strong>Dine bets</strong>${ownBets.map(item=>{const outcome=eventOutcomes.find(row=>row.id===item.outcome_id);const label=outcome?(event.kind==='team'?teamLabel(outcome.label,eventTeams,roster):outcome.label):'Ukjent utfall';return `<span>${escapeHtml(label)} · ${coins(item.stake)} mynter · odds ${odd(item.odds_snapshot)}</span>`;}).join('')}</div>`:''}`;
     }
     if(isAdmin){
       const locked=event.status!=='draft'?'disabled':'';
@@ -78,7 +80,7 @@ export async function renderBetting({supa,me,roster}){
       }
       if(event.kind==='individual'||event.kind==='team'||event.kind==='roulette'){
         content+=`<div class="competition-admin-actions">${event.status==='draft'?`<button class="primary" type="button" data-open-event="${escapeHtml(event.event_key)}">${event.kind==='roulette'?'Åpne roulette':'Åpne for betting'}</button>`:event.status==='open'?`<button class="subtle" type="button" data-close-event="${escapeHtml(event.event_key)}">Steng betting</button>`:''}</div>`;
-        if(event.status==='closed'){
+        if(event.status==='closed'&&event.kind==='roulette'){content+=`<form class="roulette-result-form" data-event="${escapeHtml(event.event_key)}"><h3>Registrer resultat</h3><label>Resultat<select name="outcome">${eventOutcomes.map(outcome=>`<option value="${outcome.id}">${escapeHtml(outcome.label)}</option>`).join('')}</select></label><button class="primary">Gjør opp roulette</button></form>`;}else if(event.status==='closed'){
           content+=`<form class="settle-form" data-event="${escapeHtml(event.event_key)}"><h3>Registrer resultat og gjør opp</h3>${[1,2,3].map(place=>`<label>${place}. plass<select name="place${place}"><option value="">Ikke registrert</option>${eventOutcomes.map(outcome=>`<option value="${outcome.id}">${escapeHtml(event.kind==='team'?teamLabel(outcome.label,eventTeams,roster):outcome.label)}</option>`).join('')}</select></label>`).join('')}<button class="primary" type="submit">Bokfør premier og betting</button></form>`;
         }
       }else{
@@ -92,10 +94,11 @@ export async function renderBetting({supa,me,roster}){
   };
   const balanceBlock=isAdmin?'':`<button type="button" class="balance-reveal" data-balance="${Number(balance)}" aria-expanded="false"><span>DIN SALDO · TRYKK FOR Å VISE</span><strong>•••</strong><small>mynter</small></button>`;
   const adminSummary=isAdmin?`<section class="admin-betting-overview"><article><h2>Saldo og stilling · kun administratorer</h2><div class="table-wrap"><table><thead><tr><th>Plass</th><th>Deltaker</th><th>Saldo</th></tr></thead><tbody>${standings.map(row=>`<tr><td>${row.place}</td><td>${escapeHtml(row.display_name)}</td><td>${coins(row.balance)} mynter</td></tr>`).join('')}</tbody></table></div></article></section>`:'';
-  return `<div class="page-heading betting-heading"><div><span class="eyebrow">SPILLEROMMET</span><h1>Helgens oppgaver</h1><p>Velg blant oppgavene når betting åpner. Maks 20 mynter per deltaker per oppgave.</p></div>${balanceBlock}</div><div class="betting-privacy hint"><strong>${isAdmin?'Arrangørvisning':'Spillervisning'}:</strong> ${isAdmin?'Du og Daniel kan se saldoer og alle bets.':'Du ser bare din egen saldo og dine egne bets.'} Etter at betting stenges, ser deltakerne anonyme summer per utfall.</div><div class="competition-list">${events.map(eventCard).join('')}</div>${adminSummary}`;
+  const freeBetForm=isAdmin&&kind==='standard'?`<article class="freebet-create"><h2>Legg til Free betting</h2><p>Opprett så mange ekstra spill som dere trenger. Oddsen kan fylles inn før publisering.</p><form id="freeBetCreate"><label>Overskrift<input name="title" maxlength="100" required></label><label>Oppgavetekst<textarea name="description" rows="3" required></textarea></label><label>Type<select name="kind"><option value="individual">Individuell</option><option value="team">Lag</option></select></label><button class="primary">Opprett Free betting</button></form></article>`:'';
+  return `<div class="page-heading betting-heading"><div><span class="eyebrow">SPILLEROMMET</span><h1>${kind==='roulette'?'Roulett':'Helgens oppgaver'}</h1><p>${kind==='roulette'?'Velg rød, svart eller grønn når arrangørene åpner bordet. Maks 25 mynter totalt.':'Velg blant oppgavene når betting åpner. Maks 20 mynter per deltaker per oppgave.'}</p></div>${balanceBlock}</div><div class="betting-privacy hint"><strong>${isAdmin?'Arrangørvisning':'Spillervisning'}:</strong> ${isAdmin?'Du og Daniel kan se saldoer og alle bets.':'Du ser bare din egen saldo og dine egne bets.'} Etter at betting stenges, ser deltakerne anonyme summer per utfall.</div><div class="competition-list">${shownEvents.map(eventCard).join('')}</div>${freeBetForm}${adminSummary}`;
 }
 
-export function bindBetting({supa,me,refresh,notify}){
+export function bindBetting({supa,me,refresh,notify,kind='standard'}){
   const run=async action=>{try{await action();await refresh();notify('Oppdatert.');}catch(error){notify(error.message,true);}};
   document.querySelectorAll('.balance-reveal').forEach(button=>button.addEventListener('click',()=>{
     const show=button.getAttribute('aria-expanded')!=='true';
@@ -103,6 +106,7 @@ export function bindBetting({supa,me,refresh,notify}){
     button.querySelector('span').textContent=show?'DIN SALDO · TRYKK FOR Å SKJULE':'DIN SALDO · TRYKK FOR Å VISE';
     button.querySelector('strong').textContent=show?coins(button.dataset.balance):'•••';
   }));
+  const freeBetForm=document.querySelector('#freeBetCreate');if(freeBetForm)freeBetForm.onsubmit=event=>{event.preventDefault();const data=new FormData(freeBetForm);run(()=>supa.rpc('admin_create_free_bet',{p_title:data.get('title'),p_description:data.get('description'),p_kind:data.get('kind')}).then(({error})=>{if(error)throw error;}));};
   document.querySelectorAll('.bet-form').forEach(form=>form.addEventListener('submit',event=>{
     event.preventDefault();
     const data=new FormData(form);
@@ -129,6 +133,7 @@ export function bindBetting({supa,me,refresh,notify}){
   document.querySelectorAll('[data-close-event]').forEach(button=>button.addEventListener('click',()=>run(async()=>{
     const {error}=await supa.rpc('admin_set_competition_state',{p_event_key:button.dataset.closeEvent,p_open:false});if(error)throw error;
   })));
+  document.querySelectorAll('.roulette-result-form').forEach(form=>form.onsubmit=event=>{event.preventDefault();const data=new FormData(form);run(()=>supa.rpc('admin_settle_roulette',{p_event_key:form.dataset.event,p_outcome_id:data.get('outcome')}).then(({error})=>{if(error)throw error;}));});
   document.querySelectorAll('.settle-form').forEach(form=>form.addEventListener('submit',event=>{
     event.preventDefault();
     const data=new FormData(form);
